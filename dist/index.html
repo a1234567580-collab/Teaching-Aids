@@ -48,6 +48,18 @@
     <p class="storage" id="storage-note">此版本將借還資料保存在目前瀏覽器，可匯出紀錄備份。教具來源為《臨床技能中心教具》PDF。</p>
   </main>
   <div id="notice" role="status"></div>
+  <dialog class="photo-dialog" id="photo-dialog" aria-labelledby="photo-title">
+    <div class="photo-content">
+      <div class="dialog-head">
+        <h2 id="photo-title"></h2>
+        <button id="close-photo" type="button" aria-label="關閉照片" autofocus>×</button>
+      </div>
+      <figure>
+        <img id="photo-image" alt="">
+        <figcaption id="photo-caption"></figcaption>
+      </figure>
+    </div>
+  </dialog>
   <dialog id="dialog" aria-labelledby="dialog-title">
     <form id="form">
       <div class="dialog-head">

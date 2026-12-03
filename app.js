@@ -27,6 +27,19 @@ function taipeiDate() {
   return [date.year, date.month, date.day].join("-");
 }
 
+function referencePhoto(item) {
+  return `photos/${String(item.id).padStart(2, "0")}.jpg`;
+}
+
+function showPhoto(item) {
+  $("photo-title").textContent = item.name;
+  $("photo-image").alt = `${item.name}的參考照片`;
+  $("photo-image").src = referencePhoto(item);
+  const model = [item.brand, item.model].filter(Boolean).join(" · ");
+  $("photo-caption").textContent = [model, "照片來源為《臨床技能中心教具》一覽表"].filter(Boolean).join(" ｜ ");
+  $("photo-dialog").showModal();
+}
+
 function load() {
   const data = JSON.parse(localStorage.getItem(key) ?? "[]");
   if (!Array.isArray(data)) throw new Error("無法讀取借還紀錄。");
@@ -72,7 +85,7 @@ function setView(next) {
     `<option value="${value}">${label}</option>`).join("");
   $("panel-title").textContent = next === "catalog" ? "教具清單" : "借還紀錄";
   $("panel-description").textContent = next === "catalog"
-    ? "可借庫存先依 PDF 清單數量計算，以實際盤點為準。"
+    ? "點選照片可放大查看。可借庫存先依 PDF 清單數量計算，以實際盤點為準。"
     : "查看應還日期，處理歸還與配件異常。";
   $("export").hidden = next === "catalog";
   document.querySelectorAll("[data-view]").forEach(button => {
@@ -110,7 +123,12 @@ function render() {
     const status = available ? "ready" : "unavailable";
     if (!matches(item.id, item.name, item.brand, item.model) || (filter !== "all" && filter !== status)) return [];
     return [`<tr>
-      <td><div class="name">${escape(item.name)}</div><div class="subtle">清單編號 ${String(item.id).padStart(2,"0")}${item.individuallyTracked ? " · 個別編號" : ""}</div></td>
+      <td><div class="catalog-item">
+        <button class="photo-thumb" type="button" data-photo="${item.id}" aria-label="放大照片：${escape(item.name)}">
+          <img src="${referencePhoto(item)}" width="72" height="62" alt="" loading="lazy" decoding="async">
+        </button>
+        <div><div class="name">${escape(item.name)}</div><div class="subtle">清單編號 ${String(item.id).padStart(2,"0")}${item.individuallyTracked ? " · 個別編號" : ""}</div></div>
+      </div></td>
       <td>${escape(item.brand || empty)}<div class="subtle">${escape(item.model || empty)}</div></td>
       <td>${item.total} ${item.measure}</td>
       <td><span class="badge ${available ? "" : "neutral"}">${available} ${item.measure}</span></td>
@@ -288,8 +306,10 @@ $("search").addEventListener("input", render);
 $("filter").addEventListener("change", render);
 $("export").addEventListener("click", exportRecords);
 for (const id of ["close-dialog", "cancel"]) $(id).addEventListener("click", () => dialog.close());
+$("close-photo").addEventListener("click", () => $("photo-dialog").close());
 $("rows").addEventListener("click", event => {
   const data = event.target.closest("button")?.dataset;
+  if (data?.photo) showPhoto(byId.get(Number(data.photo)));
   if (data?.borrow) borrow(Number(data.borrow));
   if (data?.return) returnLoan(records.find(loan => loan.id === data.return));
   if (data?.details) showRecord(records.find(loan => loan.id === data.details));
