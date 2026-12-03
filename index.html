@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="臨床技能中心教具查詢、借出與歸還登記">
+  <title>臨床教具借還管理</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="catalog.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <div class="brand"><span class="mark" aria-hidden="true">+</span>臨床技能中心</div>
+      <nav aria-label="主要導覽">
+        <button class="nav active" data-view="catalog" aria-current="page">教具清單</button>
+        <button class="nav" data-view="loans">借還紀錄</button>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <h1>教具借還管理</h1>
+        <p>查詢可借教具、登記借出，並在歸還時記錄器材和配件狀況。</p>
+      </div>
+      <button class="primary" id="new-loan"><span aria-hidden="true">＋</span> 登記借出</button>
+    </section>
+    <div class="stats" id="stats" aria-label="教具借還摘要"></div>
+    <section class="panel" aria-labelledby="panel-title">
+      <div class="panel-head">
+        <div>
+          <h2 id="panel-title">教具清單</h2>
+          <p id="panel-description">可借庫存先依 PDF 清單數量計算，以實際盤點為準。</p>
+        </div>
+        <button id="export" hidden>匯出紀錄</button>
+      </div>
+      <div class="filters">
+        <label class="search">搜尋 <input type="search" id="search" placeholder="輸入教具、廠牌或型號"></label>
+        <label>狀態 <select id="filter" aria-label="篩選狀態"></select></label>
+      </div>
+      <div class="scroll" tabindex="0" aria-label="資料表">
+        <table><thead id="columns"></thead><tbody id="rows"></tbody></table>
+      </div>
+      <div class="panel-foot" id="results"></div>
+    </section>
+    <p class="storage" id="storage-note">此版本將借還資料保存在目前瀏覽器，可匯出紀錄備份。教具來源為《臨床技能中心教具》PDF。</p>
+  </main>
+  <div id="notice" role="status"></div>
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <form id="form">
+      <div class="dialog-head">
+        <h2 id="dialog-title"></h2>
+        <button id="close-dialog" type="button" aria-label="關閉">×</button>
+      </div>
+      <div id="fields"></div>
+      <p class="error" id="error" role="alert" hidden></p>
+      <div class="dialog-foot">
+        <button id="cancel" type="button">取消</button>
+        <button class="primary" id="submit" type="submit"></button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
