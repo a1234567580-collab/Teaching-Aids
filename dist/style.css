@@ -60,6 +60,9 @@ td:last-child,th:last-child{text-align:right}
 .empty{text-align:center!important;padding:26px;color:var(--muted)}
 .panel-foot{padding:12px 24px;border-top:1px solid var(--line)}
 .storage{padding:13px 0 24px}
+#sheets-form{display:grid;gap:12px;max-width:570px;padding:12px 0 0}
+#sheets-form input{display:block;margin-top:4px}
+#sheets-status a{margin-inline-start:.5em}
 dialog{border:1px solid var(--line);border-radius:17px;padding:0;width:min(540px,calc(100% - 30px));color:var(--ink);max-height:90dvh}
 dialog::backdrop{background:#0d2d27a8}
 .photo-dialog{width:min(660px,calc(100% - 30px))}

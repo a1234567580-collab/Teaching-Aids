@@ -277,21 +277,24 @@ function save(data) {
   localStorage.setItem(key, JSON.stringify(next));
 }
 
+const recordHeaders = ["教具","系統編號","數量","單位","借用人","課程或用途","借出日期","應還日期","實還日期","狀態","借出備註","檢查結果","歸還備註","恢復可借日期","處理紀錄"];
+
+function recordRow(loan, today) {
+  const item = byId.get(loan.itemId);
+  return [item.name, loan.unit, loan.quantity, item.measure, loan.borrower, loan.purpose,
+    loan.start, loan.due, loan.returned, statusLabels[loanStatus(loan, today)], loan.outNotes,
+    conditionLabels[loan.condition], loan.returnNotes, loan.resolved, loan.resolveNotes];
+}
+
 function exportRecords() {
-  const headers = ["教具","系統編號","數量","單位","借用人","課程或用途","借出日期","應還日期","實還日期","狀態","借出備註","檢查結果","歸還備註","恢復可借日期","處理紀錄"];
   const today = taipeiDate();
-  const rows = records.map(loan => {
-    const item = byId.get(loan.itemId);
-    return [item.name, loan.unit, loan.quantity, item.measure, loan.borrower, loan.purpose,
-      loan.start, loan.due, loan.returned, statusLabels[loanStatus(loan, today)], loan.outNotes,
-      conditionLabels[loan.condition], loan.returnNotes, loan.resolved, loan.resolveNotes];
-  });
+  const rows = records.map(loan => recordRow(loan, today));
   const quote = value => {
     let cell = String(value ?? "");
     if (/^[\s\uFEFF]*[=+@-]|^[\t\r\n]/.test(cell)) cell = "'" + cell;
     return '"' + cell.replaceAll('"', '""') + '"';
   };
-  const csv = [headers, ...rows].map(row => row.map(quote).join(",")).join("\r\n");
+  const csv = [recordHeaders, ...rows].map(row => row.map(quote).join(",")).join("\r\n");
   const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
   const link = document.createElement("a");
   link.href = url;
@@ -326,6 +329,7 @@ $("form").addEventListener("submit", async event => {
     else save(data);
     dialog.close();
     refresh();
+    sheetsSync.queue();
     if (type === "borrow") setView("loans");
     $("notice").textContent = { borrow: "已登記借出。", return: "已登記歸還。", resolve: "已恢復可借。" }[type];
     clearTimeout(noticeTimer);
@@ -337,6 +341,15 @@ $("form").addEventListener("submit", async event => {
     $("submit").disabled = false;
   }
 });
-window.addEventListener("storage", event => { if (!event.key || event.key === key) refresh(); });
+const sheetsSync = setupSheetsSync(["借用紀錄 ID", ...recordHeaders], () => {
+  const today = taipeiDate();
+  return load().map(loan => [loan.id, ...recordRow(loan, today)].map(value => value ?? ""));
+});
+window.addEventListener("storage", event => {
+  if (!event.key || event.key === key) {
+    refresh();
+    sheetsSync.queue();
+  }
+});
 setView("catalog");
 refresh();

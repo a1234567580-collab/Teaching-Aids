@@ -6,7 +6,9 @@
   <meta name="description" content="臨床技能中心教具查詢、借出與歸還登記">
   <title>臨床教具借還管理</title>
   <link rel="stylesheet" href="style.css">
+  <script async src="https://accounts.google.com/gsi/client"></script>
   <script defer src="catalog.js"></script>
+  <script defer src="sheets-sync.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -46,6 +48,18 @@
       <div class="panel-foot" id="results"></div>
     </section>
     <p class="storage" id="storage-note">此版本將借還資料保存在目前瀏覽器，可匯出紀錄備份。教具來源為《臨床技能中心教具》PDF。</p>
+    <details class="storage">
+      <summary>Google 試算表同步</summary>
+      <form id="sheets-form">
+        <label>Google 試算表連結<input name="spreadsheet" type="url" placeholder="留空建立新表，或貼上本系統建立的試算表連結"></label>
+        <label>Google OAuth 用戶端 ID<input name="clientId" required placeholder="…apps.googleusercontent.com"></label>
+        <div>
+          <button type="submit">連線並同步</button>
+          <button type="button" id="sheets-disconnect" hidden>中斷連線</button>
+        </div>
+      </form>
+      <p id="sheets-status" role="status">尚未連線。</p>
+    </details>
   </main>
   <div id="notice" role="status"></div>
   <dialog class="photo-dialog" id="photo-dialog" aria-labelledby="photo-title">
